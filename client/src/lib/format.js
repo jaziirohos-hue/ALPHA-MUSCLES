@@ -1,0 +1,12 @@
+import { isoDate } from '@shared/logic.js';
+export const fmtNum = (n, d = 0) => (n == null || Number.isNaN(n) ? '—' : Number(n).toLocaleString(undefined, { maximumFractionDigits: d, minimumFractionDigits: 0 }));
+export const fmtDate = (s, opts = { month: 'short', day: 'numeric' }) => new Date(s + (s.length === 10 ? 'T12:00:00' : '')).toLocaleDateString(undefined, opts);
+export const fmtDuration = (sec) => { if (!sec && sec !== 0) return '—'; const m = Math.floor(sec / 60); const h = Math.floor(m / 60); return h ? `${h}h ${m % 60}m` : `${m}m`; };
+export const fmtClock = (sec) => { const s = Math.max(0, Math.floor(sec)); const h = Math.floor(s / 3600); const m = Math.floor((s % 3600) / 60); const r = s % 60; return `${h ? h + ':' : ''}${String(m).padStart(h ? 2 : 1, '0')}:${String(r).padStart(2, '0')}`; };
+export const today = () => isoDate();
+export const pct = (a, b) => (b ? Math.min(100, Math.round((a / b) * 100)) : 0);
+export const KG_LB = 2.20462;
+export const toUnit = (kg, unit) => (unit === 'lb' ? Math.round(kg * KG_LB * 10) / 10 : kg);
+export const fromUnit = (v, unit) => (unit === 'lb' ? Math.round((v / KG_LB) * 100) / 100 : v);
+export const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
+export const muscleName = (id) => ({ quads: 'Quadriceps', abs: 'Abs & Core' }[id] || cap(id));

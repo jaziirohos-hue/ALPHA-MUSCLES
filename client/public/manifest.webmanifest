@@ -1,0 +1,1 @@
+{ "name": "ALPHA MUSCLES", "short_name": "ALPHA", "start_url": "/app", "display": "standalone", "orientation": "portrait", "background_color": "#050505", "theme_color": "#e10600", "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }] }
