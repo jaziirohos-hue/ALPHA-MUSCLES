@@ -17,11 +17,11 @@ const HOVER = new THREE.Color('#ff3b3b');
 const BODY_URL = '/models/alpha-body.glb';
 let bodyPromise = null;
 const loadBody = () => (bodyPromise ||= new GLTFLoader().loadAsync(BODY_URL).catch((e) => { bodyPromise = null; throw e; }));
-const REAL = {
-  muscle: { base: new THREE.Color('#5a1212'), hl: new THREE.Color('#ff1f1f'), sec: new THREE.Color('#b8321e'), hover: new THREE.Color('#ff5a5a') },
-  skin: new THREE.Color('#c6937a'), bone: new THREE.Color('#8f7f72'),
-};
-const inflateFor = (m) => 0.0048 * (m - 0.9); // metres pushed along normals: lean beginner -> massive pro
+// Realistic look: one natural skin tone over the whole body, black posing trunks,
+// and only a soft red tint on the muscle you select.
+const REAL = { skin: new THREE.Color('#b98264') };
+const TRUNKS = { lo: 0.72, hi: 0.975, halfWidth: 0.2 }; // metres above the floor covered by the posing trunks
+const inflateFor = (m) => 0.012 * (m - 0.3); // metres pushed along normals: lean beginner -> massive pro
 
 // Body parts: muscle id (null = structure), shape, and position/scale as a function of mass m.
 // The figure faces +z, feet at y = 0, ~1.8 units tall.
@@ -141,32 +141,54 @@ export default function Character3D({ level = 'intermediate', highlight = [], se
         const mesh = new THREE.Mesh(sphere, mat); mesh.userData = d; body.add(mesh); return mesh;
       });
     };
+    // Realistic body: one skin mesh. A morph target wraps the skin onto the muscles (definition),
+    // _grow says how much the skin grows with level, _group which muscle group.
+    const gs = { value: new Array(12).fill(0) };
+    let groupIds = [];
     const buildReal = (gltf) => {
       const src = gltf.scene.clone(true); const list = [];
-      src.traverse((o) => {
-        if (!o.isMesh) return;
-        const kind = o.name === 'skin' ? 'skin' : o.name === 'bone' ? 'bone' : 'muscle';
-        const muscle = kind === 'muscle' && o.name !== 'muscle' ? o.name : null;
+      const found = []; src.traverse((o) => { if (o.isMesh) found.push(o); });
+      found.forEach((o) => {
+        groupIds = o.geometry.userData?.groups || gltf.parser.json.meshes[0]?.extras?.groups || [];
         const mat = new THREE.MeshPhysicalMaterial({
-          color: kind === 'skin' ? REAL.skin.clone() : kind === 'bone' ? REAL.bone.clone() : REAL.muscle.base.clone(),
-          roughness: kind === 'muscle' ? 0.5 : 0.65, metalness: 0, clearcoat: kind === 'muscle' ? 0.45 : 0.1, clearcoatRoughness: 0.4, sheen: kind === 'skin' ? 0.3 : 0,
-          emissive: new THREE.Color('#000000'),
+          color: REAL.skin.clone(), roughness: 0.5, metalness: 0, clearcoat: 0.22, clearcoatRoughness: 0.5,
+          sheen: 0.55, sheenRoughness: 0.5, sheenColor: new THREE.Color('#ffb08a'),
         });
-        if (kind === 'muscle') {
-          mat.onBeforeCompile = (sh) => {
-            sh.uniforms.uInflate = inflate;
-            sh.vertexShader = 'uniform float uInflate;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed += normal * uInflate;');
-          };
-        }
-        o.material = mat; o.userData = { muscle, kind, real: true }; list.push(o);
+        mat.onBeforeCompile = (sh) => {
+          sh.uniforms.uInflate = inflate; sh.uniforms.uGS = gs;
+          sh.vertexShader = 'uniform float uInflate;\nuniform float uGS[12];\nattribute float _group;\nattribute float _grow;\nvarying vec2 vBody;\nvarying float vState;\n'
+            + sh.vertexShader.replace('#include <morphtarget_vertex>', `#include <morphtarget_vertex>
+              transformed += objectNormal * uInflate * _grow;
+              vBody = vec2(abs(position.x), position.y);
+              vState = uGS[int(_group + 0.5)];`);
+          sh.fragmentShader = 'varying vec2 vBody;\nvarying float vState;\n' + sh.fragmentShader
+            .replace('#include <color_fragment>', `#include <color_fragment>
+              float trunks = step(${TRUNKS.lo.toFixed(3)}, vBody.y) * step(vBody.y, ${TRUNKS.hi.toFixed(3)}) * step(vBody.x, ${TRUNKS.halfWidth.toFixed(3)});
+              diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.86, 0.10, 0.06), clamp(vState, 0.0, 1.0) * 0.8 * (1.0 - trunks));
+              diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.025, 0.025, 0.03), trunks);`)
+            .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+              totalEmissiveRadiance += vec3(0.35, 0.02, 0.0) * clamp(vState, 0.0, 1.0);`);
+        };
+        o.material = mat; o.userData = { real: true }; list.push(o);
       });
       body.add(src); meshes = list; real = true;
+      // natural studio light for the realistic body: warm key, soft fill, subtle red rims
+      key.intensity = 2.6; key.color.set('#fff3e8'); rim.intensity = 1.4; rim2.intensity = 0.7;
+      const fill = new THREE.DirectionalLight('#dfe8ff', 0.9); fill.position.set(-2.5, 1.5, 2.5); scene.add(fill);
       camera.position.set(0, 1.1, 5.0); camera.lookAt(0, 1.05, 0);
+    };
+    const groupAt = (hit) => {
+      const g = hit.object.geometry.attributes._group; if (!g || !hit.face) return null;
+      const v = Math.round(g.getX(hit.face.a)); return v > 0 ? groupIds[v - 1] || null : null;
     };
 
     const state = { m: LEVEL_MASS[level] ?? 1, target: LEVEL_MASS[level] ?? 1, rotY: 0, targetRot: null, vel: 0, auto: autoRotate && !reduced, hover: null, highlight: new Set(highlight), secondary: new Set(secondary), onSelect, dirty: true, visible: true, ready: false };
     const applyShape = () => {
-      if (real) { inflate.value = inflateFor(state.m); body.scale.set(0.95 + 0.04 * state.m, 1, 0.96 + 0.035 * state.m); return; }
+      if (real) {
+        const t = Math.max(0, (state.m - 0.1) / 1.45); // beginner ~0.15 -> pro ~1.3 (deeper definition)
+        for (const mesh of meshes) if (mesh.morphTargetInfluences) mesh.morphTargetInfluences[0] = t;
+        inflate.value = inflateFor(state.m); body.scale.set(0.97 + 0.02 * state.m, 1, 0.98 + 0.015 * state.m); return;
+      }
       for (const mesh of meshes) {
         const d = mesh.userData;
         mesh.position.set(...d.pos(state.m)); mesh.scale.set(...d.scale(state.m)); mesh.rotation.set(...d.rot(state.m));
@@ -174,12 +196,11 @@ export default function Character3D({ level = 'intermediate', highlight = [], se
     };
     const applyColors = () => {
       for (const mesh of meshes) {
-        const { muscle: id, kind } = mesh.userData; const mat = mesh.material;
+        const { muscle: id } = mesh.userData; const mat = mesh.material;
         const hl = id && state.highlight.has(id); const sec = id && state.secondary.has(id); const hv = id && state.hover === id && state.onSelect;
         if (real) {
-          if (kind !== 'muscle') continue;
-          mat.color.copy(hv ? REAL.muscle.hover : hl ? REAL.muscle.hl : sec ? REAL.muscle.sec : REAL.muscle.base);
-          mat.emissive.set(hl ? '#6a0000' : hv ? '#4a0000' : sec ? '#2a0500' : '#000000');
+          gs.value = [0, ...groupIds.map((g) => (state.highlight.has(g) ? 1 : state.hover === g && state.onSelect ? 0.6 : state.secondary.has(g) ? 0.4 : 0))];
+          while (gs.value.length < 12) gs.value.push(0);
           continue;
         }
         mat.color.copy(hv ? HOVER : hl ? RED : sec ? RED_DIM : BASE);
@@ -206,7 +227,7 @@ export default function Character3D({ level = 'intermediate', highlight = [], se
       ptr.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
       ray.setFromCamera(ptr, camera);
       const hit = ray.intersectObjects(meshes, false)[0];
-      return hit?.object.userData.muscle || null;
+      return hit ? (real ? groupAt(hit) : hit.object.userData.muscle || null) : null;
     };
     let drag = null;
     const down = (e) => { drag = { x: e.clientX, y: e.clientY, rot: state.rotY, moved: false, t: performance.now() }; state.targetRot = null; };

@@ -41,15 +41,17 @@ npm test
 
 - **Mobile only:** every screen uses the phone layout (bottom tab bar, single column, bottom-sheet dialogs). On tablets and desktops the app is shown as a centered phone-width column. The web manifest asks for portrait orientation, so it can be installed to the home screen.
 - **Red and black theme:** black and charcoal surfaces with alpha-red accents and gradients.
-- **3D characters (Three.js):** a realistic real-time 3D anatomical body whose muscles grow grows with training level (Beginner → Intermediate → Advanced → Professional). It appears on the welcome page (level evolution picker), in onboarding, on every level page and on the dashboard ("your physique"). In muscle anatomy you tap a muscle on the 3D body to select it, and exercise pages highlight the primary muscle in red and secondary muscles in dark red. Drag to rotate. The 3D engine is lazy-loaded, and devices without WebGL fall back to the 2D muscle map.
+- **3D characters (Three.js):** a realistic real-time 3D human body (natural skin, posing trunks) whose muscles grow with training level (Beginner → Intermediate → Advanced → Professional). It appears on the welcome page (level evolution picker), in onboarding, on every level page and on the dashboard ("your physique"). In muscle anatomy you tap a muscle on the 3D body to select it, and exercise pages tint the primary muscle red and secondary muscles a softer red. Drag to rotate. The 3D engine is lazy-loaded, and devices without WebGL fall back to the 2D muscle map.
 
 ### 3D body model and credits
 
-The realistic 3D body (`client/public/models/alpha-body.glb`, about 3 MB) is built from **BodyParts3D, © The Database Center for Life Science, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)**. It is free and needs no API key. `scripts/build-body.mjs` turns the BodyParts3D OBJ files into one simplified GLB: it groups the muscles into the app's 11 muscle groups (chest, shoulders, back, biceps, triceps, forearms, abs, glutes, quads, hamstrings, calves), keeps the skin only for the head, hands and feet, and keeps a few bones. The app then:
+The realistic 3D body (`client/public/models/alpha-body.glb`, about 3.4 MB) is built from **BodyParts3D, © The Database Center for Life Science, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)**. It is free and needs no API key. `scripts/build-body.mjs` takes the database's full-body skin scan and the muscles under it, and writes one realistic skin mesh:
 
-- colors the muscles red and lights up the selected group;
-- grows the muscles along their surface for each level, so the same body looks lean at Beginner and massive at Professional;
-- falls back to the simple procedural figure if the model can't load.
+- **Muscle definition:** a morph target pulls the skin onto the muscles underneath. Beginners look like an average man; at Professional the muscle shapes show through.
+- **Size:** a per-vertex growth value (stronger on shoulders, chest, arms, lats and quads, very small on the waist) lets the app grow the body for each level, blended smoothly so there are no seams.
+- **Muscle groups:** every skin vertex knows which of the app's 11 muscle groups lies under it, so tapping the body selects a muscle and exercises tint the worked muscles red.
+
+The app shows the body in a natural skin tone with black posing trunks. If the model can't load, it falls back to the simple procedural figure.
 
 The credit is shown on the welcome page, the anatomy page and in Settings → About.
 
