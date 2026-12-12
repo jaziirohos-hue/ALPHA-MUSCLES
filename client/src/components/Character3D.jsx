@@ -4,7 +4,7 @@
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 
-export const LEVEL_MASS = { beginner: 0.78, intermediate: 1, advanced: 1.2, professional: 1.42 };
+export const LEVEL_MASS = { beginner: 0.3, intermediate: 0.9, advanced: 1.45, professional: 2 };
 const BACK_SIDE = new Set(['back', 'triceps', 'glutes', 'hamstrings']);
 
 const BASE = new THREE.Color('#303137');
@@ -107,8 +107,8 @@ export default function Character3D({ level = 'intermediate', highlight = [], se
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 50);
-    camera.position.set(0, 1.08, 4.7);
-    camera.lookAt(0, 0.9, 0);
+    camera.position.set(0, 1.12, 5.1);
+    camera.lookAt(0, 1.0, 0);
 
     scene.add(new THREE.HemisphereLight('#ffffff', '#220000', 0.55));
     const key = new THREE.DirectionalLight('#ffffff', 2.1); key.position.set(2, 3, 3); scene.add(key);
