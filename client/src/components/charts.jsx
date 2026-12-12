@@ -8,7 +8,7 @@ const niceRange = (min, max) => {
   return [min - pad, max + pad];
 };
 
-export function LineChart({ data, height = 200, color = '#ff6a00', unit = '', area = true, yZero = false, target, label = 'Chart' }) {
+export function LineChart({ data, height = 200, color = '#e10600', unit = '', area = true, yZero = false, target, label = 'Chart' }) {
   const gid = useId().replace(/:/g, '');
   const [hover, setHover] = useState(null);
   if (!data?.length) return <div className="empty small">No data yet</div>;
@@ -49,7 +49,7 @@ export function LineChart({ data, height = 200, color = '#ff6a00', unit = '', ar
   );
 }
 
-export function BarChart({ data, height = 200, color = '#ff6a00', unit = '', target, label = 'Chart', colorFn }) {
+export function BarChart({ data, height = 200, color = '#e10600', unit = '', target, label = 'Chart', colorFn }) {
   const gid = useId().replace(/:/g, '');
   if (!data?.length) return <div className="empty small">No data yet</div>;
   const W = 600, H = height, L = 40, R = 10, T = 12, B = 26;
@@ -58,7 +58,7 @@ export function BarChart({ data, height = 200, color = '#ff6a00', unit = '', tar
   const yv = (v) => T + (1 - v / max) * (H - T - B);
   return (
     <svg className="chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${label}: ${data.map((d) => `${d.label || d.x} ${fmtNum(d.y)}${unit}`).join(', ')}`}>
-      <defs><linearGradient id={`b${gid}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ffb36b" /><stop offset="1" stopColor={color} /></linearGradient></defs>
+      <defs><linearGradient id={`b${gid}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ff6b6b" /><stop offset="1" stopColor={color} /></linearGradient></defs>
       <g className="grid">{[0, 0.5, 1].map((t, i) => <g key={i}><line x1={L} x2={W - R} y1={yv(max * t / 1.12)} y2={yv(max * t / 1.12)} /><text x={L - 6} y={yv(max * t / 1.12) + 3} textAnchor="end">{fmtNum(max * t / 1.12)}</text></g>)}</g>
       {target != null && <line x1={L} x2={W - R} y1={yv(target)} y2={yv(target)} stroke="#22c55e" strokeDasharray="6 4" />}
       {data.map((d, i) => {

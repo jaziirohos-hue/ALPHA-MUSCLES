@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Logo } from '../components/ui.jsx';
-import { BodyMap } from '../components/body.jsx';
+import LevelShowcase from '../components/LevelShowcase.jsx';
 import { LEVELS } from '@shared/programs.js';
 import { EXERCISES } from '@shared/exercises.js';
 
@@ -31,8 +31,8 @@ export default function Welcome() {
           </div>
         </div>
         <div className="hero-visual">
-          <div style={{ position: 'absolute', inset: '8%', borderRadius: '50%', background: 'radial-gradient(circle, rgba(255,106,0,.35), transparent 65%)' }} />
-          <BodyMap selected={['chest', 'back', 'quads', 'shoulders', 'glutes']} secondary={['biceps', 'triceps', 'abs', 'hamstrings', 'calves']} height={520} />
+          <div className="eyebrow t-center mb-sm">Your level evolution · drag to rotate</div>
+          <LevelShowcase cycle height={400} />
         </div>
       </section>
       <section className="feature-strip">

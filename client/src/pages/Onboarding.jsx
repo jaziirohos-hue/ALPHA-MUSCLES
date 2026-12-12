@@ -3,9 +3,9 @@ import { useNavigate } from 'react-router-dom';
 import { Logo, Field } from '../components/ui.jsx';
 import { put } from '../lib/api.js';
 import { useApp } from '../lib/app.jsx';
-import { LEVELS } from '@shared/programs.js';
 import { GOALS, ACTIVITY, DIETS, ALLERGENS, nutritionTargets } from '@shared/logic.js';
 import { EQUIPMENT } from '@shared/exercises.js';
+import LevelShowcase from '../components/LevelShowcase.jsx';
 
 const INJURIES = [['lower_back', 'Lower back'], ['shoulder', 'Shoulder'], ['knee', 'Knee'], ['elbow', 'Elbow'], ['wrist', 'Wrist']];
 const toggle = (arr, v) => (arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v]);
@@ -83,15 +83,7 @@ export default function Onboarding() {
             <div className="eyebrow">Fitness level</div>
             <h1 className="display">Where are you starting?</h1>
             <p className="muted">Be honest — you can level up anytime. {errors.level && <span className="down">{errors.level}</span>}</p>
-            <div className="grid g2 mt">
-              {LEVELS.map((l) => (
-                <button key={l.id} type="button" className={`choice ${f.level === l.id ? 'on' : ''}`} onClick={() => set('level', l.id)} aria-pressed={f.level === l.id}>
-                  <span className="eyebrow" style={{ color: l.color }}>Level {l.n} · {l.tag}</span>
-                  <h4 className="display" style={{ fontSize: 22 }}>{l.name}</h4>
-                  <p>{l.summary}</p>
-                </button>
-              ))}
-            </div>
+            <div className="mt"><LevelShowcase value={f.level || 'beginner'} onChange={(v) => set('level', v)} height={340} /></div>
           </section>
         )}
 

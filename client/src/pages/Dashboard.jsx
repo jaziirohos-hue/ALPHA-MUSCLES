@@ -3,6 +3,8 @@ import { useFetch, useApp } from '../lib/app.jsx';
 import { post } from '../lib/api.js';
 import { Icon, Ring, Bar, Spinner, ErrorBox } from '../components/ui.jsx';
 import { LineChart } from '../components/charts.jsx';
+import Body3D from '../components/Body3D.jsx';
+import { LEVELS } from '@shared/programs.js';
 import { fmtNum, pct, fmtDate } from '../lib/format.js';
 import { getExercise } from '@shared/exercises.js';
 import { addDays, readinessAdvice, isoDate } from '@shared/logic.js';
@@ -11,7 +13,7 @@ const DOW = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
 export default function Dashboard() {
   const { data: d, loading, error, reload } = useFetch('/dashboard');
-  const { reward, toast } = useApp();
+  const { reward, toast, profile } = useApp();
   const nav = useNavigate();
   if (loading && !d) return <Spinner />;
   if (error) return <ErrorBox error={error} onRetry={reload} />;
@@ -44,6 +46,23 @@ export default function Dashboard() {
         </div>
         <div className="row"><span className="badge orange">🔥 {d.streaks.current}-day streak</span><span className="badge">Week streak {d.streaks.weekStreak}</span></div>
       </div>
+
+      {/* 3D physique for the user's level */}
+      {(() => {
+        const i = LEVELS.findIndex((l) => l.id === profile.level); const L = LEVELS[i] || LEVELS[0]; const next = LEVELS[i + 1];
+        return (
+          <div className="card" style={{ padding: 12 }}>
+            <div className="level-stage">
+              <Body3D level={L.id} height={300} label={`Your 3D ${L.name} physique. Drag to rotate.`} />
+              <div className="level-tag"><span className="eyebrow">Your physique · Level {L.n}</span><b className="display">{L.name}</b></div>
+            </div>
+            <div className="row between mt-sm" style={{ padding: '0 4px' }}>
+              <span className="small muted">{next ? <>Next: <b style={{ color: '#fff' }}>{next.name}</b> — {next.tag.toLowerCase()}</> : 'Elite level reached'}</span>
+              <Link to={`/app/training/${L.id}`} className="btn sm">My level ›</Link>
+            </div>
+          </div>
+        );
+      })()}
 
       <div className="grid g3">
         {/* Today's workout */}

@@ -4,16 +4,16 @@
 const e = (id, sets, reps, rest = 90, opts = {}) => ({ id, sets, reps, rest, ...opts });
 
 export const LEVELS = [
-  { id: 'beginner', n: 1, name: 'Beginner', tag: 'FOUNDATION', color: '#22c55e',
+  { id: 'beginner', n: 1, name: 'Beginner', tag: 'FOUNDATION', color: '#ffb3b3',
     summary: 'Learn the gym, master the basic movement patterns and build the habit. Full-body training 3–4 days per week.',
     features: ['Gym introduction', 'Exercise tutorials', 'Correct technique', 'Full-body programs', '3 & 4-day plans', 'Nutrition basics', 'Weight tracking', 'Habit building', 'Rest & recovery'] },
-  { id: 'intermediate', n: 2, name: 'Intermediate', tag: 'BUILD', color: '#3b82f6',
+  { id: 'intermediate', n: 2, name: 'Intermediate', tag: 'BUILD', color: '#ff7070',
     summary: 'Consistent lifters ready for splits, structured hypertrophy and progressive overload.',
     features: ['Upper/Lower split', 'Push/Pull/Legs', 'Hypertrophy training', 'Progressive overload', 'Strength development', 'Advanced variations', 'Calorie tracking', 'Weekly reports'] },
-  { id: 'advanced', n: 3, name: 'Advanced', tag: 'DOMINATE', color: '#a855f7',
+  { id: 'advanced', n: 3, name: 'Advanced', tag: 'DOMINATE', color: '#ff3030',
     summary: 'Periodised bodybuilding splits, intensity techniques and volume management for experienced athletes.',
     features: ['Bodybuilding splits', 'Periodisation', 'Volume management', 'Supersets & drop sets', 'Advanced progression', 'Specialisation', 'Recovery monitoring', 'Performance analytics'] },
-  { id: 'professional', n: 4, name: 'Professional', tag: 'ELITE', color: '#ff6a00',
+  { id: 'professional', n: 4, name: 'Professional', tag: 'ELITE', color: '#e10600',
     summary: 'For serious bodybuilders: individualised periodisation, competition-prep education and fatigue management.',
     features: ['Personalised programs', 'Competition prep education', 'Advanced techniques', 'Individual muscle development', 'Periodised strength', 'Advanced nutrition', 'Fatigue management', 'Pro dashboard'] },
 ];

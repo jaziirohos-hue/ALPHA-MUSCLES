@@ -52,7 +52,7 @@ export function Logo({ size = 34, word = true }) {
   return (
     <span className="logo">
       <svg className="logo-mark" width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
-        <defs><linearGradient id="lg-a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#ffb36b" /><stop offset=".5" stopColor="#ff6a00" /><stop offset="1" stopColor="#d93a00" /></linearGradient></defs>
+        <defs><linearGradient id="lg-a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#ff6b6b" /><stop offset=".5" stopColor="#e10600" /><stop offset="1" stopColor="#d93a00" /></linearGradient></defs>
         <path d="M32 4 L60 58 H45 L32 31 L19 58 H4 Z" fill="url(#lg-a)" />
         <path d="M16 42 H48 V49 H16 Z" fill="#fff" />
         <path d="M10 39 h4 v13 h-4z M50 39 h4 v13 h-4z" fill="#fff" />
@@ -90,7 +90,7 @@ export function Ring({ value = 0, max = 100, size = 120, stroke = 11, color = 'u
   return (
     <div className="ring" style={{ width: size, height: size }}>
       <svg width={size} height={size} role="img" aria-label={`${Math.round(p * 100)}%`}>
-        <defs><linearGradient id={`rg${gid}`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#ffb36b" /><stop offset="1" stopColor="#ff5a00" /></linearGradient></defs>
+        <defs><linearGradient id={`rg${gid}`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#ff6b6b" /><stop offset="1" stopColor="#b00000" /></linearGradient></defs>
         <circle cx={size / 2} cy={size / 2} r={r} stroke={track} strokeWidth={stroke} fill="none" />
         <circle cx={size / 2} cy={size / 2} r={r} stroke={color === 'url(#ring-grad)' ? `url(#rg${gid})` : color} strokeWidth={stroke} fill="none" strokeLinecap="round"
           strokeDasharray={c} strokeDashoffset={c * (1 - p)} transform={`rotate(-90 ${size / 2} ${size / 2})`} style={{ transition: 'stroke-dashoffset .8s cubic-bezier(.2,.8,.2,1)' }} />

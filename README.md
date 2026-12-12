@@ -2,7 +2,7 @@
 
 **BUILD YOUR BODY. MASTER YOUR MIND. BECOME ALPHA.**
 
-A full-stack fitness and bodybuilding app with four training paths (Beginner, Intermediate, Advanced, Professional), the ALPHA AI personal trainer, workout logging, nutrition tracking, progress analytics and gamification.
+A mobile-first, red-and-black full-stack fitness and bodybuilding app with four training paths (Beginner, Intermediate, Advanced, Professional), the ALPHA AI personal trainer, workout logging, nutrition tracking, progress analytics and gamification.
 
 ## Quick start
 
@@ -37,6 +37,12 @@ npm test
 | `COOKIE_SECURE` | `1` when `NODE_ENV=production` | Set `0` only if you serve production over plain HTTP (not recommended). Set `1` behind HTTPS. |
 | `ALPHA_AI_DISABLE_LLM` | – | `1` forces the built-in engine even if a key is set |
 
+## Design
+
+- **Mobile only:** every screen uses the phone layout (bottom tab bar, single column, bottom-sheet dialogs). On tablets and desktops the app is shown as a centered phone-width column. The web manifest asks for portrait orientation, so it can be installed to the home screen.
+- **Red and black theme:** black and charcoal surfaces with alpha-red accents and gradients.
+- **3D characters (Three.js):** a real-time 3D bodybuilder whose physique grows with training level (Beginner → Intermediate → Advanced → Professional). It appears on the welcome page (level evolution picker), in onboarding, on every level page and on the dashboard ("your physique"). In muscle anatomy you tap a muscle on the 3D body to select it, and exercise pages highlight the primary muscle in red and secondary muscles in dark red. Drag to rotate. The 3D engine is lazy-loaded, and devices without WebGL fall back to the 2D muscle map.
+
 ## Features
 
 - **Accounts and security:** scrypt password hashing; random session tokens stored hashed; httpOnly SameSite cookies; a CSRF header check on every write; rate limits on login, registration and AI chat; a Content Security Policy and other security headers; input validation with zod; every query is scoped to the signed-in user.
@@ -60,7 +66,7 @@ client/       React 18 + Vite SPA: pages/, components/, lib/
 
 ## Notes and limitations
 
-- Exercise "demo media" consists of SVG muscle-map illustrations plus a link to a YouTube search for demo videos. No licensed photos or videos are bundled.
+- Exercise "demo media" consists of the 3D muscle model and SVG muscle-map illustrations plus a link to a YouTube search for demo videos. No licensed photos or videos are bundled.
 - Reminders and rest-timer notifications use the browser Notification API. They fire while the app is open in a tab; there is no push server.
 - The leaderboard ranks users of your own instance.
 - ALPHA AI gives general fitness guidance, not medical advice.

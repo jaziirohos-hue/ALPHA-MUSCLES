@@ -30,7 +30,7 @@ function Leaderboard() {
       {loading && !data ? <Spinner /> : (
         <div className="list">
           {data.items.map((r) => (
-            <div key={r.rank} className="list-item" style={r.me ? { background: 'rgba(255,106,0,.08)', borderRadius: 10, padding: '12px 10px' } : undefined}>
+            <div key={r.rank} className="list-item" style={r.me ? { background: 'rgba(225,6,0,.08)', borderRadius: 10, padding: '12px 10px' } : undefined}>
               <b style={{ width: 30, fontSize: 16, textAlign: 'center' }}>{r.rank <= 3 ? ['🥇', '🥈', '🥉'][r.rank - 1] : r.rank}</b>
               <div className="avatar" style={{ width: 32, height: 32, fontSize: 13 }}>{r.name[0]}</div>
               <div style={{ flex: 1 }}><b className="small">{r.name}</b><div className="tiny muted" style={{ textTransform: 'capitalize' }}>{r.level || '—'}</div></div>

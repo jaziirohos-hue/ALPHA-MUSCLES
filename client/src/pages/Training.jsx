@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import Body3D from '../components/Body3D.jsx';
 import { useParams, Navigate, useNavigate, Link } from 'react-router-dom';
 import { LEVELS, programsForLevel } from '@shared/programs.js';
 import { LESSONS } from '@shared/education.js';
@@ -174,6 +175,7 @@ export default function Training() {
         <div className="eyebrow" style={{ color: lvl.color }}>Level {lvl.n} · {lvl.tag}</div>
         <h1 className="display" style={{ fontSize: 'clamp(32px,6vw,54px)' }}>{lvl.name} Training</h1>
         <p className="muted" style={{ maxWidth: 700 }}>{lvl.summary}</p>
+        <div className="mt-sm"><Body3D level={level} height={300} label={`3D ${lvl.name} level physique. Drag to rotate.`} /></div>
         <div className="row wrap mt-sm" style={{ gap: 6 }}>{lvl.features.map((f) => <span key={f} className="badge">{f}</span>)}</div>
         {profile.level !== level && <p className="small mt-sm">Your profile level is <b>{profile.level}</b>. <Link to="/app/profile">Change level</Link></p>}
       </div>

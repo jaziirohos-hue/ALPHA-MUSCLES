@@ -2,6 +2,7 @@ import { useParams, Link, useNavigate } from 'react-router-dom';
 import { getExercise, exercisesForMuscle } from '@shared/exercises.js';
 import { ExerciseArt } from '../components/body.jsx';
 import { Icon, Spinner } from '../components/ui.jsx';
+import Body3D from '../components/Body3D.jsx';
 import { LineChart } from '../components/charts.jsx';
 import { useFetch, useApp } from '../lib/app.jsx';
 import { post } from '../lib/api.js';
@@ -11,7 +12,7 @@ export default function ExerciseDetail() {
   const { id } = useParams();
   const ex = getExercise(id);
   const { data, loading } = useFetch(ex ? `/training/exercise/${id}/history` : null);
-  const { toast } = useApp();
+  const { toast, profile } = useApp();
   const nav = useNavigate();
   if (!ex) return <div className="empty"><div className="big">🤷</div>Exercise not found. <Link to="/app/exercises">Back to library</Link></div>;
   const related = exercisesForMuscle(ex.primary).filter((e) => e.id !== ex.id && e.primary === ex.primary).slice(0, 4);
@@ -25,7 +26,12 @@ export default function ExerciseDetail() {
     <div className="stack lg">
       <Link to="/app/exercises" className="small"><Icon name="chevronL" size={14} /> Exercise library</Link>
       <div className="grid g2">
-        <ExerciseArt exercise={ex} height={380} />
+        <div className="level-stage">
+          <Body3D level={profile.level} highlight={[ex.primary]} secondary={ex.secondary} autoRotate={false} height={360}
+            label={`3D model highlighting ${muscleName(ex.primary)} (primary) and ${ex.secondary.map(muscleName).join(', ') || 'no'} secondary muscles. Drag to rotate.`}
+            fallback={<ExerciseArt exercise={ex} height={360} />} />
+          <div className="ex-art-tags" style={{ pointerEvents: 'none' }}><span className="badge orange">Primary: {muscleName(ex.primary)}</span>{ex.secondary.length > 0 && <span className="badge">+ {ex.secondary.length} assist</span>}</div>
+        </div>
         <div className="stack lg">
           <div>
             <div className="eyebrow">{muscleName(ex.primary)} · {ex.kind}</div>
