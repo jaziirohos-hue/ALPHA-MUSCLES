@@ -1,0 +1,28 @@
+# Render Blueprint: https://render.com/docs/blueprint-spec
+# In Render: New + → Blueprint → pick this repository → Apply.
+services:
+  - type: web
+    name: alpha-muscles
+    runtime: node
+    plan: free            # free: data is wiped on every restart/redeploy (see README → Deploy to Render)
+    branch: main
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: DATA_DIR
+        value: ./data
+      # Optional: uncomment to let ALPHA AI use Claude. You'll be asked for the value in Render.
+      # - key: ANTHROPIC_API_KEY
+      #   sync: false
+    # To keep accounts and workouts across restarts, switch to a paid plan with a disk:
+    #   1. change `plan: free` above to `plan: starter`
+    #   2. change DATA_DIR above to /var/data
+    #   3. uncomment these lines:
+    # disk:
+    #   name: alpha-data
+    #   mountPath: /var/data
+    #   sizeGB: 1
