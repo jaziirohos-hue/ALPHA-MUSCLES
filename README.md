@@ -27,6 +27,21 @@ Tests (API integration tests against a temporary database):
 npm test
 ```
 
+## Deploy to Render (use it on your phone)
+
+The repository includes a Render Blueprint (`render.yaml`), so deploying takes a few clicks:
+
+1. Sign in at [render.com](https://render.com) with GitHub and allow Render to access this repository.
+2. Click **New + → Blueprint**, choose this repository, then click **Apply**.
+3. Wait for the first build (a few minutes). Render gives you an `https://alpha-muscles-….onrender.com` address.
+4. Open that address on your phone and use **Add to Home Screen** (Safari: Share button; Chrome: ⋮ menu) to install it like an app.
+
+Every push to `main` redeploys automatically.
+
+**Free plan limits:** the app sleeps after about 15 minutes without visitors, and the next visit takes up to a minute to wake it. The free plan also has no permanent storage, so **accounts and workouts are deleted whenever the app restarts or redeploys**. To keep data, move to the Starter plan with a disk: follow the three steps in the comments in `render.yaml`, push, and apply the Blueprint again.
+
+**Optional:** to let ALPHA AI use Claude, uncomment `ANTHROPIC_API_KEY` in `render.yaml` and enter your key when Render asks for it. Without it, the built-in coach is used.
+
 ## Configuration
 
 | Variable | Default | Purpose |
