@@ -3,6 +3,7 @@
 // dragged to rotate or tapped to pick a muscle.
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 
 export const LEVEL_MASS = { beginner: 0.3, intermediate: 0.9, advanced: 1.45, professional: 2 };
 const BACK_SIDE = new Set(['back', 'triceps', 'glutes', 'hamstrings']);
@@ -11,6 +12,16 @@ const BASE = new THREE.Color('#303137');
 const RED = new THREE.Color('#e10600');
 const RED_DIM = new THREE.Color('#6e0c0c');
 const HOVER = new THREE.Color('#ff3b3b');
+
+// Realistic anatomical body (built from BodyParts3D by scripts/build-body.mjs).
+const BODY_URL = '/models/alpha-body.glb';
+let bodyPromise = null;
+const loadBody = () => (bodyPromise ||= new GLTFLoader().loadAsync(BODY_URL).catch((e) => { bodyPromise = null; throw e; }));
+const REAL = {
+  muscle: { base: new THREE.Color('#5a1212'), hl: new THREE.Color('#ff1f1f'), sec: new THREE.Color('#b8321e'), hover: new THREE.Color('#ff5a5a') },
+  skin: new THREE.Color('#c6937a'), bone: new THREE.Color('#8f7f72'),
+};
+const inflateFor = (m) => 0.0048 * (m - 0.9); // metres pushed along normals: lean beginner -> massive pro
 
 // Body parts: muscle id (null = structure), shape, and position/scale as a function of mass m.
 // The figure faces +z, feet at y = 0, ~1.8 units tall.
@@ -122,15 +133,40 @@ export default function Character3D({ level = 'intermediate', highlight = [], se
 
     const body = new THREE.Group(); scene.add(body);
     const sphere = new THREE.SphereGeometry(1, 40, 28);
-    const defs = parts();
-    const meshes = defs.map((d) => {
-      const mat = new THREE.MeshPhysicalMaterial({ color: BASE.clone(), roughness: 0.42, metalness: 0.25, clearcoat: 0.6, clearcoatRoughness: 0.35, emissive: new THREE.Color('#000000') });
-      const mesh = new THREE.Mesh(sphere, mat);
-      mesh.userData = d; body.add(mesh); return mesh;
-    });
+    let meshes = []; let real = false;
+    const inflate = { value: 0 };
+    const buildProcedural = () => {
+      meshes = parts().map((d) => {
+        const mat = new THREE.MeshPhysicalMaterial({ color: BASE.clone(), roughness: 0.42, metalness: 0.25, clearcoat: 0.6, clearcoatRoughness: 0.35, emissive: new THREE.Color('#000000') });
+        const mesh = new THREE.Mesh(sphere, mat); mesh.userData = d; body.add(mesh); return mesh;
+      });
+    };
+    const buildReal = (gltf) => {
+      const src = gltf.scene.clone(true); const list = [];
+      src.traverse((o) => {
+        if (!o.isMesh) return;
+        const kind = o.name === 'skin' ? 'skin' : o.name === 'bone' ? 'bone' : 'muscle';
+        const muscle = kind === 'muscle' && o.name !== 'muscle' ? o.name : null;
+        const mat = new THREE.MeshPhysicalMaterial({
+          color: kind === 'skin' ? REAL.skin.clone() : kind === 'bone' ? REAL.bone.clone() : REAL.muscle.base.clone(),
+          roughness: kind === 'muscle' ? 0.5 : 0.65, metalness: 0, clearcoat: kind === 'muscle' ? 0.45 : 0.1, clearcoatRoughness: 0.4, sheen: kind === 'skin' ? 0.3 : 0,
+          emissive: new THREE.Color('#000000'),
+        });
+        if (kind === 'muscle') {
+          mat.onBeforeCompile = (sh) => {
+            sh.uniforms.uInflate = inflate;
+            sh.vertexShader = 'uniform float uInflate;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed += normal * uInflate;');
+          };
+        }
+        o.material = mat; o.userData = { muscle, kind, real: true }; list.push(o);
+      });
+      body.add(src); meshes = list; real = true;
+      camera.position.set(0, 1.1, 5.0); camera.lookAt(0, 1.05, 0);
+    };
 
-    const state = { m: LEVEL_MASS[level] ?? 1, target: LEVEL_MASS[level] ?? 1, rotY: 0, targetRot: null, vel: 0, auto: autoRotate && !reduced, hover: null, highlight: new Set(highlight), secondary: new Set(secondary), onSelect, dirty: true, visible: true };
+    const state = { m: LEVEL_MASS[level] ?? 1, target: LEVEL_MASS[level] ?? 1, rotY: 0, targetRot: null, vel: 0, auto: autoRotate && !reduced, hover: null, highlight: new Set(highlight), secondary: new Set(secondary), onSelect, dirty: true, visible: true, ready: false };
     const applyShape = () => {
+      if (real) { inflate.value = inflateFor(state.m); body.scale.set(0.95 + 0.04 * state.m, 1, 0.96 + 0.035 * state.m); return; }
       for (const mesh of meshes) {
         const d = mesh.userData;
         mesh.position.set(...d.pos(state.m)); mesh.scale.set(...d.scale(state.m)); mesh.rotation.set(...d.rot(state.m));
@@ -138,13 +174,22 @@ export default function Character3D({ level = 'intermediate', highlight = [], se
     };
     const applyColors = () => {
       for (const mesh of meshes) {
-        const id = mesh.userData.muscle; const mat = mesh.material;
+        const { muscle: id, kind } = mesh.userData; const mat = mesh.material;
         const hl = id && state.highlight.has(id); const sec = id && state.secondary.has(id); const hv = id && state.hover === id && state.onSelect;
+        if (real) {
+          if (kind !== 'muscle') continue;
+          mat.color.copy(hv ? REAL.muscle.hover : hl ? REAL.muscle.hl : sec ? REAL.muscle.sec : REAL.muscle.base);
+          mat.emissive.set(hl ? '#6a0000' : hv ? '#4a0000' : sec ? '#2a0500' : '#000000');
+          continue;
+        }
         mat.color.copy(hv ? HOVER : hl ? RED : sec ? RED_DIM : BASE);
         mat.emissive.set(hl ? '#5a0000' : hv ? '#4a0000' : sec ? '#1a0000' : '#000000');
       }
     };
-    applyShape(); applyColors();
+    let disposed = false;
+    loadBody().then((gltf) => { if (disposed) return; buildReal(gltf); applyShape(); applyColors(); state.ready = true; el.classList.remove('loading'); })
+      .catch(() => { if (disposed) return; buildProcedural(); applyShape(); applyColors(); state.ready = true; el.classList.remove('loading'); });
+    el.classList.add('loading');
 
     const resize = () => {
       const w = el.clientWidth || 300; const h = el.clientHeight || height;
@@ -160,7 +205,7 @@ export default function Character3D({ level = 'intermediate', highlight = [], se
       const r = renderer.domElement.getBoundingClientRect();
       ptr.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
       ray.setFromCamera(ptr, camera);
-      const hit = ray.intersectObjects(meshes, false).find((x) => x.object.userData.muscle);
+      const hit = ray.intersectObjects(meshes, false)[0];
       return hit?.object.userData.muscle || null;
     };
     let drag = null;
@@ -206,7 +251,7 @@ export default function Character3D({ level = 'intermediate', highlight = [], se
     return () => {
       cancelAnimationFrame(raf); ro.disconnect(); io.disconnect();
       window.removeEventListener('pointerup', up);
-      sphere.dispose(); meshes.forEach((m) => m.material.dispose());
+      disposed = true; sphere.dispose(); meshes.forEach((m) => m.material.dispose());
       floor.geometry.dispose(); floor.material.map.dispose(); floor.material.dispose(); ring.geometry.dispose(); ring.material.dispose();
       renderer.dispose(); renderer.forceContextLoss?.(); c.remove(); api.current = null;
     };

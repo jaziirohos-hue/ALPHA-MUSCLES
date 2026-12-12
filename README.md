@@ -41,7 +41,23 @@ npm test
 
 - **Mobile only:** every screen uses the phone layout (bottom tab bar, single column, bottom-sheet dialogs). On tablets and desktops the app is shown as a centered phone-width column. The web manifest asks for portrait orientation, so it can be installed to the home screen.
 - **Red and black theme:** black and charcoal surfaces with alpha-red accents and gradients.
-- **3D characters (Three.js):** a real-time 3D bodybuilder whose physique grows with training level (Beginner → Intermediate → Advanced → Professional). It appears on the welcome page (level evolution picker), in onboarding, on every level page and on the dashboard ("your physique"). In muscle anatomy you tap a muscle on the 3D body to select it, and exercise pages highlight the primary muscle in red and secondary muscles in dark red. Drag to rotate. The 3D engine is lazy-loaded, and devices without WebGL fall back to the 2D muscle map.
+- **3D characters (Three.js):** a realistic real-time 3D anatomical body whose muscles grow grows with training level (Beginner → Intermediate → Advanced → Professional). It appears on the welcome page (level evolution picker), in onboarding, on every level page and on the dashboard ("your physique"). In muscle anatomy you tap a muscle on the 3D body to select it, and exercise pages highlight the primary muscle in red and secondary muscles in dark red. Drag to rotate. The 3D engine is lazy-loaded, and devices without WebGL fall back to the 2D muscle map.
+
+### 3D body model and credits
+
+The realistic 3D body (`client/public/models/alpha-body.glb`, about 3 MB) is built from **BodyParts3D, © The Database Center for Life Science, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)**. It is free and needs no API key. `scripts/build-body.mjs` turns the BodyParts3D OBJ files into one simplified GLB: it groups the muscles into the app's 11 muscle groups (chest, shoulders, back, biceps, triceps, forearms, abs, glutes, quads, hamstrings, calves), keeps the skin only for the head, hands and feet, and keeps a few bones. The app then:
+
+- colors the muscles red and lights up the selected group;
+- grows the muscles along their surface for each level, so the same body looks lean at Beginner and massive at Professional;
+- falls back to the simple procedural figure if the model can't load.
+
+The credit is shown on the welcome page, the anatomy page and in Settings → About.
+
+To rebuild the model, get the files from the [BodyParts3D archive](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html): unzip `isa_BP3D_4.0_obj_99.zip` into `<dir>/obj`, add `FJ2810.obj` (the skin) from `partof_BP3D_4.0_obj_99.zip`, and put `isa_element_parts.txt` and `partof_element_parts.txt` in `<dir>`. Then run:
+
+```bash
+node scripts/build-body.mjs <dir>
+```
 
 ## Features
 

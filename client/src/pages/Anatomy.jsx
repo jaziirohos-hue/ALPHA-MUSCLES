@@ -29,6 +29,7 @@ export default function Anatomy() {
               fallback={<BodyMap selected={sel} onSelect={setSel} height={440} />} />
             <span className="char-hint">Tap a muscle · drag to rotate</span>
           </div>
+          <p className="credit">3D anatomy: <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/desc.html" target="_blank" rel="noopener noreferrer">BodyParts3D</a>, © The Database Center for Life Science, licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a> (simplified and recolored).</p>
         </div>
         <div className="stack lg">
           <div className="card glow">

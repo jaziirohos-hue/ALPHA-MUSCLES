@@ -71,6 +71,11 @@ export default function Settings() {
           <Row title="Delete account" desc="Permanently delete your account, data and photos"><button className="btn sm danger" onClick={() => setDelOpen(true)}>Delete</button></Row>
         </div>
       </div>
+      <div className="card">
+        <div className="card-head"><h3>ℹ️ About</h3></div>
+        <p className="small muted">ALPHA MUSCLES gives general fitness guidance, not medical advice. Check with a doctor before starting a new program if you have any health condition.</p>
+        <p className="credit">3D anatomy model: <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/desc.html" target="_blank" rel="noopener noreferrer">BodyParts3D</a>, © The Database Center for Life Science, licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>. The model was simplified, split into muscle groups and recolored for this app.</p>
+      </div>
       {pw && (
         <Modal title="Change password" onClose={() => setPw(null)} footer={<><button className="btn" onClick={() => setPw(null)}>Cancel</button><button className="btn primary" disabled={busy} onClick={changePw}>Update password</button></>}>
           <div className="stack lg">

@@ -47,7 +47,9 @@ export default function Welcome() {
           </div>
         ))}
       </section>
-      <footer className="center muted small" style={{ paddingBottom: 30 }}>ALPHA MUSCLES — NO EXCUSES. JUST PROGRESS.</footer>
+      <footer className="center muted small" style={{ paddingBottom: 30 }}>ALPHA MUSCLES — NO EXCUSES. JUST PROGRESS.
+        <p className="credit">3D body model: <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/desc.html" target="_blank" rel="noopener noreferrer">BodyParts3D</a>, © The Database Center for Life Science, licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a> (simplified and recolored).</p>
+      </footer>
     </div>
   );
 }
