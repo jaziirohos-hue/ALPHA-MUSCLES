@@ -1,0 +1,36 @@
+{
+  "name": "alpha-muscles",
+  "version": "1.0.0",
+  "description": "ALPHA MUSCLES – the ultimate fitness & bodybuilding app",
+  "scripts": {
+    "test": "node --no-warnings --test server/tests/*.test.js",
+    "dev:server": "node --watch --no-warnings server/index.js",
+    "dev:client": "vite",
+    "build": "vite build",
+    "start": "NODE_ENV=production node --no-warnings server/index.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jaziirohos-hue/ALPHA-MUSCLES.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/jaziirohos-hue/ALPHA-MUSCLES/issues"
+  },
+  "homepage": "https://github.com/jaziirohos-hue/ALPHA-MUSCLES#readme",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.20.0",
+    "express": "^5.3.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^6.3.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.7",
+    "vite": "^8.4.2"
+  },
+  "type": "module"
+}

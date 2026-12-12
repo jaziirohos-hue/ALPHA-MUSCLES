@@ -1,0 +1,66 @@
+# ALPHA MUSCLES
+
+**BUILD YOUR BODY. MASTER YOUR MIND. BECOME ALPHA.**
+
+A full-stack fitness and bodybuilding app with four training paths (Beginner, Intermediate, Advanced, Professional), the ALPHA AI personal trainer, workout logging, nutrition tracking, progress analytics and gamification.
+
+## Quick start
+
+Requires **Node.js 22.5+** (it uses the built-in `node:sqlite` module, so there is no separate database server).
+
+```bash
+npm install
+npm run build      # build the React client into client/dist
+npm start          # serve API + client on http://localhost:3000
+```
+
+Development (two terminals, hot reload):
+
+```bash
+npm run dev:server   # API on :3000
+npm run dev:client   # Vite on :5173, proxies /api to :3000
+```
+
+Tests (API integration tests against a temporary database):
+
+```bash
+npm test
+```
+
+## Configuration
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `PORT` | `3000` | HTTP port |
+| `DATA_DIR` | `./data` | SQLite database (`alpha.db`) and uploaded progress photos |
+| `ANTHROPIC_API_KEY` | – | Optional. Enables Claude-powered conversation for ALPHA AI. Without it, ALPHA AI uses the built-in coaching engine. |
+| `COOKIE_SECURE` | `1` when `NODE_ENV=production` | Set `0` only if you serve production over plain HTTP (not recommended). Set `1` behind HTTPS. |
+| `ALPHA_AI_DISABLE_LLM` | – | `1` forces the built-in engine even if a key is set |
+
+## Features
+
+- **Accounts and security:** scrypt password hashing; random session tokens stored hashed; httpOnly SameSite cookies; a CSRF header check on every write; rate limits on login, registration and AI chat; a Content Security Policy and other security headers; input validation with zod; every query is scoped to the signed-in user.
+- **Onboarding:** profile, level, goal and preferences (diet, allergies, equipment, injuries). Calorie, macro and water targets are calculated with Mifflin–St Jeor.
+- **Training:** 8 structured programs across 4 levels; about 60 exercises with target and secondary muscles, equipment, difficulty, instructions, common mistakes and safety tips; a scheduling calendar; a custom workout builder; live workout logging with a rest timer (sound and notification), a stopwatch, previous-session data, double-progression suggestions, PR detection (estimated 1RM), history and a calendar.
+- **Level content:** lessons for each level, plus recovery/readiness monitoring (Advanced and Pro) and a pro performance dashboard with a competition countdown.
+- **Muscle anatomy:** a clickable front and back body map. Pick a muscle to see the best exercises for it.
+- **ALPHA AI:** answers questions using your data (plans, technique, plateaus, rest days, nutrition, motivation) and generates personalised plans that respect your equipment and injuries. **Guard rails** run before any reply: it refuses PEDs, diuretics and dehydration, very-low-calorie or starvation diets, purging, and training through pain or warning symptoms. Calorie targets are floored and deficits and surpluses are capped.
+- **Nutrition:** a food database plus custom foods, 21 recipes, filtering by diet and allergens, meal logging, a water tracker, a 7-day chart and a generated weekly meal plan (swap, log or remove meals).
+- **Progress:** weight and measurement logs, strength charts, check-ins, weekly muscle-volume analytics, weekly and monthly reports, and a transformation photo gallery with side-by-side comparison. Photos are private to their owner.
+- **Gamification:** XP and levels, ranks, 20 badges, daily and weekly challenges checked against your real data, streaks and an opt-out leaderboard.
+- **Settings:** notification preferences, kg/lb units, default rest time, password change, JSON data export and account deletion.
+
+## Architecture
+
+```
+shared/       exercise, program, lesson and food data plus pure logic (nutrition, XP, progression, plan generator), used by server and client
+server/       Express API: db.js (schema), auth.js, services.js, coach.js (ALPHA AI), routes/*
+client/       React 18 + Vite SPA: pages/, components/, lib/
+```
+
+## Notes and limitations
+
+- Exercise "demo media" consists of SVG muscle-map illustrations plus a link to a YouTube search for demo videos. No licensed photos or videos are bundled.
+- Reminders and rest-timer notifications use the browser Notification API. They fire while the app is open in a tab; there is no push server.
+- The leaderboard ranks users of your own instance.
+- ALPHA AI gives general fitness guidance, not medical advice.
