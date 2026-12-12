@@ -86,8 +86,10 @@ export function ExerciseArt({ exercise, height }) {
   return (
     <div className="ex-art" style={height ? { height } : undefined}>
       <BodyMap selected={exercise.primary} secondary={exercise.secondary} views={[view]} height={height || 220} />
-      <span className="badge" style={{ position: 'absolute', top: 10, left: 10 }}>{EQUIP_ICON[exercise.equipment]} {exercise.equipment}</span>
-      <span className="badge orange" style={{ position: 'absolute', top: 10, right: 10 }}>{['', 'Beginner', 'Intermediate', 'Advanced'][exercise.difficulty]}</span>
+      <div className="ex-art-tags">
+        <span className="badge">{EQUIP_ICON[exercise.equipment]} {exercise.equipment}</span>
+        <span className="badge orange">{['', 'Beginner', 'Intermediate', 'Advanced'][exercise.difficulty]}</span>
+      </div>
     </div>
   );
 }
